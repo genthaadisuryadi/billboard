@@ -5,109 +5,285 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>UCIC DOOH Display Stage</title>
     <link rel="icon" href="data:,">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        tailwind.config = { 
-            theme: { 
-                extend: { 
-                    colors: { 
-                        ucicBlue: '#00539C', 
-                        ucicDark: '#012A54', 
-                        ucicYellow: '#FFD100' 
-                    } 
-                } 
-            } 
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Montserrat', 'sans-serif'],
+                    },
+                    colors: {
+                        ucicBlue: '#00539C',
+                        ucicDark: '#012A54',
+                        ucicNavy: '#073B7A',
+                        ucicYellow: '#FFD100',
+                        ucicOrange: '#F59E0B'
+                    }
+                }
+            }
         }
     </script>
     <style>
-        body { margin: 0; overflow: hidden; font-family: sans-serif; background-color: #ffffff; }
-        
-        .layar { 
-            width: 100vw; 
-            height: 100vh; 
-            position: fixed !important; 
-            top: 0 !important; 
-            left: 0 !important; 
-            transition: opacity 0.8s ease-in-out; 
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Montserrat', sans-serif;
+            background-color: #032B63;
+        }
+
+        /* Background langit cerah berawan ke biru tua UCIC */
+        .sky-ucic-bg {
+            background:
+                radial-gradient(ellipse 65% 32% at 22% 18%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.35) 50%, transparent 75%),
+                radial-gradient(ellipse 55% 28% at 78% 12%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.25) 55%, transparent 78%),
+                radial-gradient(ellipse 80% 35% at 50% 42%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.15) 55%, transparent 80%),
+                linear-gradient(180deg, #98C6F2 0%, #C8E2FA 24%, #E6F2FC 46%, #4E8AC9 66%, #1353A0 83%, #032B63 100%);
+        }
+
+        .layar {
+            width: 100vw;
+            height: 100vh;
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            transition: opacity 0.8s ease-in-out;
         }
         .hidden-fade { opacity: 0; pointer-events: none; z-index: 0; }
         .active-fade { opacity: 1; z-index: 10; }
-        
-        .qr-box { 
-            position: absolute; bottom: 8%; right: 4%; width: 200px; 
-            background: rgba(0, 83, 156, 0.9); backdrop-filter: blur(10px);
-            padding: 15px; border-radius: 12px; border: 2px solid #FFD100; 
-            box-shadow: 0 10px 30px rgba(0, 83, 156, 0.3); z-index: 40;
-        }
-        
-        .mask-edges {
-            -webkit-mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
-            mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+
+        /* Faded halus di tepi kiri, kanan, dan atas (tanpa garis kotak) */
+        .mask-faded {
+            -webkit-mask-image:
+                linear-gradient(to right, transparent 0%, black 16%, black 84%, transparent 100%),
+                linear-gradient(to bottom, transparent 0%, black 14%, black 100%);
+            -webkit-mask-composite: source-in;
+            mask-image:
+                linear-gradient(to right, transparent 0%, black 16%, black 84%, transparent 100%),
+                linear-gradient(to bottom, transparent 0%, black 14%, black 100%);
+            mask-composite: intersect;
         }
 
-        @keyframes blob {
-            0% { transform: translate(0px, 0px) scale(1); }
-            33% { transform: translate(30px, -50px) scale(1.1); }
-            66% { transform: translate(-20px, 20px) scale(0.9); }
-            100% { transform: translate(0px, 0px) scale(1); }
+        /* Kapsul header kanan atas */
+        .top-pill {
+            background: rgba(255, 255, 255, 0.96);
+            box-shadow: 0 8px 28px rgba(3, 43, 99, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.9);
         }
-        .animate-blob { animation: blob 10s infinite alternate; }
-        .animation-delay-2000 { animation-delay: 2s; }
-        .animation-delay-4000 { animation-delay: 4s; }
+
+        /* Pita oranye-kuning Page 1 */
+        .ribbon-orange {
+            background: linear-gradient(90deg, #F59E0B 0%, #FBBF24 55%, #F59E0B 100%);
+            box-shadow: 0 6px 18px rgba(1, 42, 84, 0.18);
+        }
+
+        /* Outline tipis untuk teks prodi agar tetap terbaca tajam di atas awan/biru */
+        .prodi-light {
+            color: #ffffff;
+            text-shadow: 0 1px 6px rgba(1, 42, 84, 0.55), 0 0 2px rgba(1, 42, 84, 0.45);
+        }
+
+        /* Animasi lembut awan */
+        @keyframes cloudDrift {
+            0% { transform: translateX(-2%); }
+            50% { transform: translateX(2%); }
+            100% { transform: translateX(-2%); }
+        }
+        .cloud-layer {
+            animation: cloudDrift 22s ease-in-out infinite;
+        }
     </style>
 </head>
-<body class="bg-white text-gray-800">
+<body class="text-ucicDark select-none">
 
-    <!-- BACKGROUND ANIMATION -->
-    <div class="fixed inset-0 w-full h-full z-0 overflow-hidden pointer-events-none">
-        <div class="absolute top-[-10%] right-[-5%] w-[40vw] h-[40vw] bg-ucicBlue rounded-full mix-blend-multiply filter blur-[120px] opacity-40 animate-blob"></div>
-        <div class="absolute bottom-[-10%] left-[-10%] w-[50vw] h-[50vw] bg-ucicDark rounded-full mix-blend-multiply filter blur-[140px] opacity-30 animate-blob animation-delay-2000"></div>
-        <div class="absolute top-[20%] left-[30%] w-[30vw] h-[30vw] bg-ucicYellow rounded-full mix-blend-multiply filter blur-[100px] opacity-20 animate-blob animation-delay-4000"></div>
+    <!-- BACKGROUND LANGIT BERAWAN KE BIRU UCIC (BERSAMA UNTUK PAGE 1 & 2) -->
+    <div class="fixed inset-0 w-full h-full z-0 sky-ucic-bg overflow-hidden pointer-events-none">
+        <div class="cloud-layer absolute -top-10 left-[-10%] w-[120%] h-[55%] opacity-70"
+             style="background: radial-gradient(circle at 18% 45%, rgba(255,255,255,0.85) 0%, transparent 32%), radial-gradient(circle at 48% 25%, rgba(255,255,255,0.7) 0%, transparent 30%), radial-gradient(circle at 82% 40%, rgba(255,255,255,0.8) 0%, transparent 34%); filter: blur(28px);">
+        </div>
     </div>
 
-    <!-- PAGE 1: TAMPILAN DEFAULT (DENGAN QR CODE) -->
-    <div id="page1" class="layar active-fade bg-transparent">
-        <div class="absolute top-8 left-10 lg:left-16 z-50">
-            <img src="logo.png" alt="Logo UCIC" class="h-16 lg:h-20 object-contain">
+    <!-- ==========================================
+         PAGE 1: TAMPILAN DEFAULT (SESUAI REFERENSI)
+         ========================================== -->
+    <div id="page1" class="layar active-fade">
+        <!-- HEADER ATAS -->
+        <div class="absolute top-6 lg:top-8 left-8 lg:left-14 right-8 lg:right-14 flex items-center justify-between z-50">
+            <!-- Kiri: Logo UCIC -->
+            <img src="logo.png" alt="Logo UCIC" class="h-14 lg:h-20 object-contain drop-shadow-sm">
+
+            <!-- Kanan: Logo Akreditasi Baik Sekali | Logo AI Center | #KampusTeknologiAI -->
+            <div class="top-pill rounded-full px-5 lg:px-7 py-2.5 lg:py-3 flex items-center gap-3 lg:gap-5">
+                <!-- 1. Logo Akreditasi Baik Sekali -->
+                <img src="akreditasi.png" alt="Akreditasi Baik Sekali"
+                     class="h-8 lg:h-11 w-auto object-contain"
+                     onerror="this.outerHTML='<div class=\'flex items-center justify-center h-9 lg:h-11 px-2.5 rounded-full bg-gradient-to-b from-yellow-300 to-amber-500 border-2 border-amber-700 text-[9px] lg:text-[10px] font-black text-amber-950 leading-tight text-center shadow-sm\'>BAIK<br>SEKALI</div>'">
+
+                <span class="h-7 w-[1.5px] bg-slate-200"></span>
+
+                <!-- 2. Logo AI Center -->
+                <img src="logo-aicenter.png" alt="UCIC AI Center"
+                     class="h-8 lg:h-11 w-auto object-contain"
+                     onerror="this.outerHTML='<div class=\'leading-tight text-left\'><div class=\'text-xs lg:text-sm font-extrabold text-ucicBlue\'>UCIC</div><div class=\'text-xs lg:text-sm font-black text-ucicDark\'>AI Center</div></div>'">
+
+                <span class="h-7 w-[1.5px] bg-slate-200"></span>
+
+                <!-- 3. #KampusTeknologiAI -->
+                <span class="text-base lg:text-2xl font-black italic tracking-tight text-ucicNavy">
+                    #Kampus<span class="text-ucicBlue">Teknologi</span><span class="text-ucicDark">AI</span>
+                </span>
+            </div>
         </div>
-        <div class="absolute top-[25%] left-10 lg:left-16 z-30 w-[50%] lg:w-[45%] pr-4">
-            <h2 class="text-3xl lg:text-4xl font-extrabold text-ucicBlue tracking-widest mb-2 uppercase drop-shadow-sm">UCIC GREAT!</h2>
-            <h1 class="text-5xl lg:text-[4.5rem] xl:text-[5rem] font-black italic text-ucicDark leading-tight mb-4 tracking-tight drop-shadow-sm">#KampusTeknologiAI</h1>
-            <p class="text-xl lg:text-2xl text-gray-700 font-bold mt-4 bg-white/60 backdrop-blur-sm inline-block px-5 py-2 rounded-xl border border-white/50 shadow-sm">
-                TUNGGU APA LAGI? TAMPILKAN WAJAHMU!
+
+        <!-- KONTEN KIRI PAGE 1 -->
+        <div class="absolute top-[18%] lg:top-[19%] left-8 lg:left-14 z-30 w-[52%] lg:w-[46%]">
+            <!-- Headline Miring -->
+            <div class="transform -rotate-2 origin-left mb-6 lg:mb-8">
+                <h1 class="text-4xl lg:text-5xl xl:text-[3.4rem] font-black text-ucicNavy leading-[1.08] tracking-tight drop-shadow-sm">
+                    MULAI MASA DEPAN<br>KAMU DISINI!
+                </h1>
+                <div class="ribbon-orange inline-block mt-3 px-4 lg:px-6 py-1.5 lg:py-2 rounded-sm">
+                    <p class="text-sm lg:text-lg xl:text-xl font-black text-ucicNavy tracking-wide uppercase">
+                        JOIN UNIVERSITAS CATUR INSAN CENDEKIA
+                    </p>
+                </div>
+            </div>
+
+            <!-- Daftar Fakultas & Program Studi -->
+            <div class="space-y-4 lg:space-y-5 mt-4 lg:mt-6">
+                <div>
+                    <h3 class="text-sm lg:text-lg xl:text-xl font-black text-ucicNavy uppercase tracking-wide mb-1.5">
+                        FAKULTAS TEKNOLOGI INFORMASI :
+                    </h3>
+                    <ul class="space-y-1 text-sm lg:text-lg xl:text-xl font-extrabold prodi-light leading-snug">
+                        <li>&bull; TEKNIK INFORMATIKA (S1)</li>
+                        <li>&bull; SISTEM INFORMASI (S1)</li>
+                        <li>&bull; DESAIN KOMUNIKASI VISUAL (S1)</li>
+                        <li>&bull; MANAJEMEN INFORMATIKA (D3)</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-sm lg:text-lg xl:text-xl font-black text-ucicNavy uppercase tracking-wide mb-1.5">
+                        FAKULTAS EKONOMI DAN BISNIS :
+                    </h3>
+                    <ul class="space-y-1 text-sm lg:text-lg xl:text-xl font-extrabold prodi-light leading-snug">
+                        <li>&bull; AKUNTANSI (S1)</li>
+                        <li>&bull; MANAJEMEN (S1)</li>
+                        <li>&bull; MANAJEMEN BISNIS (D3)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- GAMBAR MODEL DEFAULT KANAN (FADED HALUS TANPA KOTAK) -->
+        <img src="model-default.png" alt="Model UCIC"
+             class="absolute bottom-0 right-[2%] lg:right-[4%] max-w-[54vw] h-[84vh] object-contain object-bottom z-10 mask-faded drop-shadow-[0_18px_40px_rgba(3,43,99,0.35)]">
+
+        <!-- BAR MEDIA SOSIAL BAWAH (TANPA #KuliahLebihFleksibel) -->
+        <div class="absolute bottom-6 lg:bottom-7 left-8 lg:left-14 z-40">
+            <div class="bg-[#084594]/95 backdrop-blur-md border border-blue-400/40 text-white rounded-xl px-5 lg:px-7 py-2.5 lg:py-3 shadow-xl flex flex-wrap items-center gap-4 lg:gap-6 text-xs lg:text-base font-bold">
+                <!-- IG, FB, TikTok @universitas_cic -->
+                <div class="flex items-center gap-2">
+                    <!-- Instagram -->
+                    <svg class="w-4 h-4 lg:w-5 lg:h-5 fill-current" viewBox="0 0 24 24"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
+                    <!-- Facebook -->
+                    <svg class="w-4 h-4 lg:w-5 lg:h-5 fill-current" viewBox="0 0 24 24"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>
+                    <!-- TikTok -->
+                    <svg class="w-4 h-4 lg:w-5 lg:h-5 fill-current" viewBox="0 0 24 24"><path d="M16.6 5.82s.51.5 0 0A4.278 4.278 0 0 1 15.54 3h-3.09v12.4a2.592 2.592 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/></svg>
+                    <span>@universitas_cic</span>
+                </div>
+                <span class="opacity-40">|</span>
+                <!-- IG @pmb_ucic -->
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4 lg:w-5 lg:h-5 fill-current" viewBox="0 0 24 24"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
+                    <span>@pmb_ucic</span>
+                </div>
+                <span class="opacity-40">|</span>
+                <!-- IG @pascasarjanaucic -->
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4 lg:w-5 lg:h-5 fill-current" viewBox="0 0 24 24"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
+                    <span>@pascasarjanaucic</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- QR CODE POJOK KANAN BAWAH (HANYA DI PAGE 1) -->
+        <div class="absolute bottom-6 lg:bottom-7 right-8 lg:right-12 z-40 bg-white p-2.5 rounded-2xl shadow-2xl border-2 border-ucicYellow flex flex-col items-center w-36 lg:w-44">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https://billboard.agenticaicenter.id/upload.html"
+                 alt="QR Upload" class="w-full rounded-lg">
+            <p class="text-[10px] lg:text-xs font-black text-ucicNavy uppercase tracking-wider mt-1.5 text-center leading-tight">
+                SCAN &amp; UPLOAD<br><span class="text-ucicBlue font-bold">TAMPIL DI STAGE!</span>
             </p>
         </div>
-        <img src="model-default.png" class="absolute bottom-0 right-[2%] lg:right-[5%] max-w-[50vw] h-[85vh] object-contain object-bottom z-10 mask-edges drop-shadow-[0_20px_50px_rgba(0,83,156,0.3)]" alt="Model Default">
-        
-        <div class="qr-box text-white text-center flex flex-col items-center">
-            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://billboard.agenticaicenter.id/upload.html" alt="QR" class="rounded bg-white p-1 w-full">
-            <p class="text-xs font-bold mt-3 uppercase tracking-wider text-ucicYellow">Scan & Upload Foto<br><span class="text-white text-[10px]">Biar Tampil Di Sini!</span></p>
-        </div>
     </div>
 
-    <!-- PAGE 2: HASIL AUDIENS (TANPA QR CODE & TANPA KOTAK BACKGROUND) -->
-    <div id="page2" class="layar hidden-fade bg-transparent">
-        <div class="absolute top-8 left-10 lg:left-16 z-50">
-            <img src="logo.png" alt="Logo UCIC" class="h-16 lg:h-20 object-contain">
+    <!-- ==========================================
+         PAGE 2: SELAMAT CEO MUDA BARU (HASIL UPLOAD)
+         ========================================== -->
+    <div id="page2" class="layar hidden-fade">
+        <!-- HEADER ATAS (SAMA DENGAN PAGE 1) -->
+        <div class="absolute top-6 lg:top-8 left-8 lg:left-14 right-8 lg:right-14 flex items-center justify-between z-50">
+            <img src="logo.png" alt="Logo UCIC" class="h-14 lg:h-20 object-contain drop-shadow-sm">
+
+            <div class="top-pill rounded-full px-5 lg:px-7 py-2.5 lg:py-3 flex items-center gap-3 lg:gap-5">
+                <img src="akreditasi.png" alt="Akreditasi Baik Sekali"
+                     class="h-8 lg:h-11 w-auto object-contain"
+                     onerror="this.outerHTML='<div class=\'flex items-center justify-center h-9 lg:h-11 px-2.5 rounded-full bg-gradient-to-b from-yellow-300 to-amber-500 border-2 border-amber-700 text-[9px] lg:text-[10px] font-black text-amber-950 leading-tight text-center shadow-sm\'>BAIK<br>SEKALI</div>'">
+
+                <span class="h-7 w-[1.5px] bg-slate-200"></span>
+
+                <img src="logo-aicenter.png" alt="UCIC AI Center"
+                     class="h-8 lg:h-11 w-auto object-contain"
+                     onerror="this.outerHTML='<div class=\'leading-tight text-left\'><div class=\'text-xs lg:text-sm font-extrabold text-ucicBlue\'>UCIC</div><div class=\'text-xs lg:text-sm font-black text-ucicDark\'>AI Center</div></div>'">
+
+                <span class="h-7 w-[1.5px] bg-slate-200"></span>
+
+                <span class="text-base lg:text-2xl font-black italic tracking-tight text-ucicNavy">
+                    #Kampus<span class="text-ucicBlue">Teknologi</span><span class="text-ucicDark">AI</span>
+                </span>
+            </div>
         </div>
-        <div class="absolute top-[25%] left-10 lg:left-16 z-30 w-[50%] lg:w-[45%] pr-4">
-            <h2 class="text-3xl lg:text-4xl font-extrabold text-ucicBlue tracking-widest mb-2 uppercase drop-shadow-sm">UCIC GREAT!</h2>
-            <h1 class="text-5xl lg:text-[4.5rem] xl:text-[5rem] font-black italic text-ucicDark leading-tight mb-4 tracking-tight drop-shadow-sm">#KampusTeknologiAI</h1>
-            <p class="text-xl lg:text-2xl text-ucicBlue font-black mt-4 animate-pulse bg-ucicYellow/90 inline-block px-6 py-2 rounded-full shadow-lg border border-ucicYellow">
-                GILIRANMU BERSINAR!
+
+        <!-- KONTEN KIRI PAGE 2 (SESUAI REFERENSI CEO MUDA BARU) -->
+        <div class="absolute top-[24%] lg:top-[25%] left-8 lg:left-14 z-30 w-[52%] lg:w-[48%] transform -rotate-3 origin-left">
+            <h1 class="text-6xl lg:text-7xl xl:text-[5.8rem] font-black text-ucicNavy leading-none tracking-tight drop-shadow-sm">
+                SELAMAT!
+            </h1>
+            <p class="text-2xl lg:text-3xl xl:text-4xl font-extrabold text-ucicNavy mt-2 lg:mt-3 tracking-tight">
+                Anda telah diterima menjadi
             </p>
+            <div class="inline-block bg-[#0E4DA4] px-5 lg:px-7 py-2 lg:py-3 mt-3 lg:mt-4 shadow-xl">
+                <h2 class="text-3xl lg:text-5xl xl:text-[3.6rem] font-black text-white leading-none tracking-tight uppercase">
+                    CEO MUDA BARU
+                </h2>
+            </div>
+            <p class="text-xl lg:text-3xl xl:text-[2.1rem] font-black text-ucicNavy mt-3 lg:mt-4 tracking-tight">
+                DI Universitas Catur Insan Cendekia
+            </p>
+            <!-- Aksen Goresan Kuning di Bawah Teks -->
+            <svg class="w-64 lg:w-[26rem] h-7 mt-1" viewBox="0 0 420 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M4 18C95 8 245 4 414 10" stroke="#FACC15" stroke-width="7" stroke-linecap="round"/>
+                <path d="M46 24C140 16 250 14 356 17" stroke="#FDE047" stroke-width="4" stroke-linecap="round" opacity="0.85"/>
+            </svg>
         </div>
-        
-        <!-- FOTO HASIL AUDIENS -->
-        <img id="ugc-image" src="model-default.png" alt="Foto Audiens" class="absolute bottom-0 right-[5%] lg:right-[8%] max-w-[50vw] h-[88vh] object-contain object-bottom z-10 drop-shadow-[0_20px_50px_rgba(0,83,156,0.35)]">
+
+        <!-- FOTO HASIL AUDIENS KANAN (KONSEP SAMA PERSIS DENGAN PAGE 1: TANPA KOTAK & FADED HALUS) -->
+        <img id="ugc-image" src="model-default.png" alt="Foto Audiens"
+             class="absolute bottom-0 right-[2%] lg:right-[4%] max-w-[54vw] h-[84vh] object-contain object-bottom z-10 mask-faded drop-shadow-[0_18px_40px_rgba(3,43,99,0.35)]">
     </div>
 
-    <!-- SCRIPT MURNI (TANPA LIBRARY EKSTERNAL YANG BISA ERROR) -->
+    <!-- ==========================================
+         SCRIPT BACKEND POLLING & TRANSPARENT CUTOUT (TETAP)
+         ========================================== -->
     <script>
         const page1 = document.getElementById('page1');
         const page2 = document.getElementById('page2');
         const ugcImage = document.getElementById('ugc-image');
-        
+
         let currentState = 1;
         let loopInterval;
         let lastStatus = "";
@@ -125,15 +301,14 @@
         }
 
         function startLoop() {
-            if (loopInterval) clearInterval(loopInterval); 
+            if (loopInterval) clearInterval(loopInterval);
             loopInterval = setInterval(() => {
-                if (currentState === 1) showPage(2); 
+                if (currentState === 1) showPage(2);
                 else showPage(1);
-            }, 6000); 
+            }, 6000);
         }
 
-        // Fungsi Canvas Flood-Fill: Menghapus background putih dari tepi luar menjadi transparan
-        // tanpa menghapus kemeja putih di bagian dalam jas almamater biru dongker
+        // Hapus background putih studio AI dari tepi luar agar tidak berbentuk kotak
         function hapusBackgroundPutih(imgUrl, callback) {
             const img = new Image();
             img.crossOrigin = "Anonymous";
@@ -152,16 +327,14 @@
                     const visited = new Uint8Array(w * h);
                     const queue = [];
 
-                    // Cek apakah piksel berwarna putih/terang (background studio AI)
                     function isBgLight(idx) {
                         const r = data[idx], g = data[idx + 1], b = data[idx + 2], a = data[idx + 3];
                         if (a < 20) return true;
                         return (r > 228 && g > 228 && b > 228 && Math.abs(r - g) < 18 && Math.abs(g - b) < 18);
                     }
 
-                    // Mulai telusuri hanya dari tepi ATAS, KIRI, dan KANAN (agar kemeja dalam tetap aman)
                     for (let x = 0; x < w; x++) {
-                        queue.push(x); // Tepi atas
+                        queue.push(x);
                         visited[x] = 1;
                     }
                     for (let y = 0; y < h; y++) {
@@ -177,7 +350,7 @@
                         const pIdx = pos * 4;
 
                         if (isBgLight(pIdx)) {
-                            data[pIdx + 3] = 0; // Jadikan 100% Transparan
+                            data[pIdx + 3] = 0;
                             const x = pos % w;
                             const y = (pos - x) / w;
 
@@ -202,7 +375,7 @@
             img.src = imgUrl;
         }
 
-        // Cek file status.txt setiap 2 detik
+        // Polling status.txt setiap 2 detik
         setInterval(async () => {
             try {
                 const res = await fetch('status.txt?t=' + new Date().getTime());
@@ -213,7 +386,6 @@
                     hapusBackgroundPutih('uploads/hasil.jpg?t=' + currentStatus);
                 } else if (currentStatus !== lastStatus && currentStatus !== "") {
                     lastStatus = currentStatus;
-                    console.log("Foto baru selesai diproses! Menampilkan ke Halaman 2...");
                     hapusBackgroundPutih('uploads/hasil.jpg?t=' + currentStatus, () => {
                         if (loopInterval) clearInterval(loopInterval);
                         showPage(2);
